@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # needed to create releases
+  contents: read
 
 jobs:
   build:
@@ -13,9 +13,7 @@ jobs:
     env:
       CONFIG: Release - Final
     steps:
-      - name: Check out plugin
-        uses: actions/checkout@v7
-
+      # Frosty must be checked out first, so the plugin can be placed inside it
       - name: Check out Frosty 1.0.6.3
         uses: actions/checkout@v7
         with:
@@ -23,15 +21,13 @@ jobs:
           ref: v1.0.6.3
           path: frosty
 
+      - name: Check out plugin
+        uses: actions/checkout@v7
+        with:
+          path: frosty/Plugins/YamlExportPlugin
+
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v3
-
-      - name: Copy plugin into the Frosty source tree
-        shell: pwsh
-        run: |
-          $dest = "frosty/Plugins/YamlExportPlugin"
-          New-Item -ItemType Directory -Force $dest | Out-Null
-          Get-ChildItem -Exclude frosty, .github, .git | Copy-Item -Destination $dest -Recurse
 
       - name: Build
         shell: pwsh
@@ -40,16 +36,12 @@ jobs:
           -restore -m
           "/p:Configuration=$env:CONFIG"
           /p:Platform=x64
+          /p:EnableSourceControlManagerQueries=false
           "/p:SolutionDir=$env:GITHUB_WORKSPACE\frosty\FrostyEditor\\"
 
-      - name: Publish release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: >
-          gh release create "build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
-          "frosty/Plugins/YamlExportPlugin/bin/Release/Final/YamlExportPlugin.dll"
-          --repo "$env:GITHUB_REPOSITORY"
-          --target "$env:GITHUB_SHA"
-          --title "YamlExportPlugin build $env:GITHUB_RUN_NUMBER"
-          --notes "Built for Frosty 1.0.6.3."
+      - name: Upload plugin
+        uses: actions/upload-artifact@v6
+        with:
+          name: YamlExportPlugin
+          path: frosty/Plugins/YamlExportPlugin/bin/Release/Final/YamlExportPlugin.dll
+          if-no-files-found: error
