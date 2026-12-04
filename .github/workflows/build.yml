@@ -15,10 +15,10 @@ jobs:
       CONFIG: Release - Final
     steps:
       - name: Check out plugin
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Check out Frosty 1.0.6.3
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: CadeEvs/FrostyToolsuite
           ref: v1.0.6.3
