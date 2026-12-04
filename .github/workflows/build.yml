@@ -15,17 +15,17 @@ jobs:
       CONFIG: Release - Final
     steps:
       - name: Check out plugin
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Check out Frosty 1.0.6.3
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: CadeEvs/FrostyToolsuite
-          ref: e400dcb283ad743071263ea7b34ff86780ffe910 # tag v1.0.6.3
+          ref: v1.0.6.3
           path: frosty
 
       - name: Set up MSBuild
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@v3
 
       - name: Copy plugin into the Frosty source tree
         shell: pwsh
@@ -41,7 +41,7 @@ jobs:
           "/p:SolutionDir=$env:GITHUB_WORKSPACE\frosty\FrostyEditor\\"
 
       - name: Upload plugin
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: YamlExportPlugin
           path: frosty/Plugins/YamlExportPlugin/bin/Release/Final/YamlExportPlugin.dll
