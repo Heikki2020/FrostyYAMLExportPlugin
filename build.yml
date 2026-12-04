@@ -1,0 +1,48 @@
+name: Build YamlExportPlugin
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    env:
+      CONFIG: Release - Final
+    steps:
+      - name: Check out plugin
+        uses: actions/checkout@v4
+
+      - name: Check out Frosty 1.0.6.3
+        uses: actions/checkout@v4
+        with:
+          repository: CadeEvs/FrostyToolsuite
+          ref: e400dcb283ad743071263ea7b34ff86780ffe910 # tag v1.0.6.3
+          path: frosty
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Copy plugin into the Frosty source tree
+        shell: pwsh
+        run: Copy-Item -Recurse YamlExportPlugin frosty/Plugins/YamlExportPlugin
+
+      - name: Build
+        shell: pwsh
+        run: >
+          msbuild frosty/Plugins/YamlExportPlugin/YamlExportPlugin.csproj
+          -restore -m
+          "/p:Configuration=$env:CONFIG"
+          /p:Platform=x64
+          "/p:SolutionDir=$env:GITHUB_WORKSPACE\frosty\FrostyEditor\\"
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: YamlExportPlugin
+          path: frosty/Plugins/YamlExportPlugin/bin/Release/Final/YamlExportPlugin.dll
+          if-no-files-found: error
